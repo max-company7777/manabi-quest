@@ -1498,7 +1498,7 @@ function makeItem(st,d,boss,min=0){
 /* =============== save data =============== */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-/*const APPV='v151'*/const APPV='v1.8.3',APPB=202;
+/*const APPV='v151'*/const APPV='v1.9.0',APPB=203;
 try{const c=document.createElement('canvas');c.width=9;c.height=9;const g=c.getContext('2d'),F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};F(1,0,7,1,'#120d09');F(1,8,7,1,'#120d09');F(0,1,1,7,'#120d09');F(8,1,1,7,'#120d09');F(1,1,7,1,'#120d09');F(1,7,7,1,'#120d09');F(1,1,1,7,'#120d09');F(7,1,1,7,'#120d09');F(2,2,5,1,'#7a6a52');F(2,2,1,5,'#7a6a52');F(2,6,5,1,'#2a2018');F(6,2,1,5,'#2a2018');document.documentElement.style.setProperty('--pxf',`url(${c.toDataURL()})`)}catch(e){}
 const G=Object.assign({profiles:[],cur:null,snd:true,bgmOn:true},store.get('mq1',{}));
 /* ⚡ かるい モード：ふるい たんまつは じどうで ON */
@@ -5966,6 +5966,170 @@ window.cheatBestEq=function(){
   if(!bestEq||bp<=p0)return {changed:0,before:p0,after:p0};
   let n=0;for(const k of SLOTS){if(bestEq[k]&&bestEq[k]!==cur[k]){P.eq[k]=bestEq[k];n++;try{P.dex.items[ikey(bestEq[k])]=1}catch(e){}}}
   return {changed:n,before:p0,after:power()}};
+
+/* ===== 🔤 ローマじ（こくごに もんだいを ふやす ＋ ローマじ ガイド） ===== */
+(function(){
+const ROW=[['あ','a'],['い','i'],['う','u'],['え','e'],['お','o'],['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko'],['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so'],['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to'],['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no'],['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho'],['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo'],['や','ya'],['ゆ','yu'],['よ','yo'],['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro'],['わ','wa'],['ん','n']];
+const DAK=[['が','ga'],['ぎ','gi'],['ぐ','gu'],['げ','ge'],['ご','go'],['ざ','za'],['じ','ji'],['ず','zu'],['ぜ','ze'],['ぞ','zo'],['だ','da'],['で','de'],['ど','do'],['ば','ba'],['び','bi'],['ぶ','bu'],['べ','be'],['ぼ','bo'],['ぱ','pa'],['ぴ','pi'],['ぷ','pu'],['ぺ','pe'],['ぽ','po']];
+const YOU=[['きゃ','kya'],['きゅ','kyu'],['きょ','kyo'],['しゃ','sha'],['しゅ','shu'],['しょ','sho'],['ちゃ','cha'],['ちゅ','chu'],['ちょ','cho'],['にゃ','nya'],['にゅ','nyu'],['にょ','nyo'],['ひゃ','hya'],['ひゅ','hyu'],['ひょ','hyo'],['みゃ','mya'],['みゅ','myu'],['みょ','myo'],['りゃ','rya'],['りゅ','ryu'],['りょ','ryo'],['ぎゃ','gya'],['ぎゅ','gyu'],['ぎょ','gyo'],['じゃ','ja'],['じゅ','ju'],['じょ','jo'],['びゃ','bya'],['びゅ','byu'],['びょ','byo'],['ぴゃ','pya'],['ぴゅ','pyu'],['ぴょ','pyo']];
+const S={};[...ROW,...DAK,...YOU,['を','wo']].forEach(([k,r])=>S[k]=r);
+const ALL1=[...ROW,...DAK];
+/* ことば [ひらがな, え] */
+const W3=[['ねこ','🐱'],['いぬ','🐶'],['さる','🐒'],['うま','🐴'],['かめ','🐢'],['たこ','🐙'],['ふね','🚢'],['くつ','👟'],['かさ','☂️'],['すいか','🍉'],['ほし','⭐'],['つき','🌙'],['はな','🌸'],['たまご','🥚'],['さかな','🐟'],['みかん','🍊'],['りんご','🍎'],['とけい','⏰'],['やま','⛰️'],['うみ','🌊'],['くま','🐻'],['ひよこ','🐥']];
+const W4=[['しゃしん','📷'],['おちゃ','🍵'],['でんしゃ','🚃'],['じてんしゃ','🚲'],['ちず','🗺️'],['ごはん','🍚'],['ぎゅうにゅう','🥛'],['ひゃく','💯'],['せんせい','👩‍🏫'],['おもちゃ','🧸'],['ばなな','🍌'],['ぱんだ','🐼'],['ぺんぎん','🐧'],['ぶどう','🍇'],['きんぎょ','🎏'],['ほん','📖']];
+const W5=[['がっこう','🏫'],['きって','✉️'],['ざっし','📰'],['らっぱ','🎺'],['ひこうき','✈️'],['おかあさん','👩'],['おとうさん','👨'],['おにいさん','👦'],['おねえさん','👧'],['ちきゅう','🌏'],['ゆうびん','📮'],['ふうせん','🎈'],['ぼうし','👒'],['ようふく','👗']];
+const W6=[['とうきょう','🗼'],['おおさか','🏯'],['きょうと','⛩️'],['ほっかいどう','🐄'],['ふじさん','🗻'],['なごや','🐬'],['さっぽろ','🍜'],['ひろしま','🕊️'],['おきなわ','🏝️'],['しずおか','🍵'],['かごしま','🌋'],['ながさき','⛪'],['せんだい','🎋']];
+const W7=[['ありがとう','🙏'],['ごちそうさま','😋'],['いただきます','🍽️'],['おやすみなさい','😴'],['おめでとう','🎉'],['しんかんせん','🚄'],['ちょうちょ','🦋'],['じゅうにがつ','🎄'],['どうぶつえん','🦁'],['ゆうえんち','🎡']];
+function syl(w){const t=[];for(let i=0;i<w.length;i++){const c=w[i],c2=w.slice(i,i+2);if(S[c2]){t.push([c2,S[c2]]);i++}else if(c==='っ')t.push(['っ','']);else t.push([c,S[c]||c])}return t}
+function joinR(t){return t.map((x,j)=>x[0]==='っ'?((t[j+1]&&t[j+1][1][0])||''):x[1]).join('')}
+const toR=w=>joinR(syl(w));
+const VOW=['a','i','u','e','o'];
+function simR(r,kind){const p=(kind==='y'?YOU:kind==='d'?DAK:ROW);const v=r.slice(-1),c=r[0];
+  const c1=p.filter(x=>x[1]!==r&&x[1].slice(-1)===v),c2=p.filter(x=>x[1]!==r&&x[1][0]===c);return pick(Math.random()<.6&&c1.length?c1:(c2.length?c2:p.filter(x=>x[1]!==r)))[1]}
+function wrongRoma(w,n){const t=syl(w),out=new Set(),ans=joinR(t);let g=0;
+  while(out.size<n&&g++<80){const m=t.map(x=>x.slice()),op=Math.random();
+    const idx=m.map((x,i)=>x[0]!=='っ'?i:-1).filter(i=>i>=0);
+    if(op<.6){const i=pick(idx);const k=S[m[i][0]]?(YOU.some(y=>y[0]===m[i][0])?'y':DAK.some(d=>d[0]===m[i][0])?'d':'r'):'r';const nr=simR(m[i][1],k);if(nr)m[i][1]=nr}
+    else if(op<.8&&m.some(x=>x[0]==='っ')){const j=m.findIndex(x=>x[0]==='っ');m.splice(j,1)}
+    else{const r=joinR(m),mm=r.replace(/(aa|ii|uu|ee|oo|ou)/,x=>x[0]);if(mm!==r){out.add(mm);continue}const i=pick(idx);m[i][1]=simR(m[i][1],'r')}
+    const r=joinR(m);if(r&&r!==ans)out.add(r)}
+  return [...out].slice(0,n)}
+function wrongKana(w,n){const t=syl(w),out=new Set();let g=0;
+  while(out.size<n&&g++<80){const m=t.map(x=>x.slice()),op=Math.random();const idx=m.map((x,i)=>x[0]!=='っ'&&S[x[0]]?i:-1).filter(i=>i>=0);
+    if(op<.65){const i=pick(idx),r=m[i][1],c=m[i][0],pool=(YOU.some(y=>y[0]===c)?YOU:DAK.some(d=>d[0]===c)?DAK:ROW),nr=simR(r,YOU.some(y=>y[0]===c)?'y':DAK.some(d=>d[0]===c)?'d':'r'),f=pool.find(x=>x[1]===nr);if(f)m[i][0]=f[0]}
+    else if(op<.85&&m.some(x=>x[0]==='っ')){m.splice(m.findIndex(x=>x[0]==='っ'),1)}
+    else{const s=m.map(x=>x[0]).join('').replace(/(う|い)(?=[^っ]|$)/,'');if(s&&s!==w){out.add(s);continue}}
+    const s=m.map(x=>x[0]).join('');if(s&&s!==w)out.add(s)}
+  return [...out].slice(0,n)}
+const RULES=[
+ {id:'1',lv:4,q:'ちいさい「っ」は ローマじで どうなる？<br><small>（がっこう）</small>',a:'つぎの しいんを 2かい かく（gakkou）',w:['「t」を いれる（gatkou）','なにも かかない（gakou）'],ex:['ちいさい「っ」は つぎの しいんを 2かい かさねるよ','がっこう ＝ ga ＋ <b>k</b>kou → <b>gakkou</b>','きって ＝ ki ＋ <b>t</b>te → <b>kitte</b>']},
+ {id:'2',lv:4,q:'「きゃ」は ローマじで？',a:'kya',w:['kiya','kyaa'],ex:['「き(ki)」の <b>i</b> を とって「ゃ(ya)」を くっつけるよ','ki ＋ ya → <b>kya</b>','しゃ ＝ <b>sha</b>・ちゃ ＝ <b>cha</b>・にゃ ＝ <b>nya</b>']},
+ {id:'3',lv:5,q:'「ん」は ローマじで？',a:'n',w:['m','ng'],ex:['「ん」は ぜんぶ <b>n</b> で かくよ','ほん ＝ <b>hon</b>・ぱんだ ＝ <b>panda</b>']},
+ {id:'4',lv:5,q:'「おかあさん」の「あ」のばす おとは？',a:'okaasan',w:['okasan','okaasann'],ex:['のばす おとは おなじ もじを ならべて かくよ','お・か・<b>あ</b>・さ・ん ＝ o ka <b>a</b> sa n → <b>okaasan</b>','せんせい ＝ sensei・おとうさん ＝ otousan']},
+ {id:'5',lv:6,q:'ヘボンしきで「し」は？<br><small>（えきの あんない・パスポート）</small>',a:'shi',w:['si','xi'],ex:['ヘボンしきは えいごの よみかたに ちかいよ','し ＝ <b>shi</b>・ち ＝ <b>chi</b>・つ ＝ <b>tsu</b>・ふ ＝ <b>fu</b>・じ ＝ <b>ji</b>','がっこうの くんれいしきでは si・ti・tu・hu・zi と かくよ（どちらも ただしい）']},
+ {id:'6',lv:6,q:'ヘボンしきで「つ」は？',a:'tsu',w:['tu','tsuu'],ex:['ヘボンしきの「つ」は <b>tsu</b>','つき ＝ <b>tsu</b>ki・くつ ＝ ku<b>tsu</b>']},
+ {id:'7',lv:7,q:'ヘボンしきで「じゃ」は？',a:'ja',w:['zya','jya'],ex:['ヘボンしきの「じゃ」は <b>ja</b>','じゃ ＝ <b>ja</b>・じゅ ＝ <b>ju</b>・じょ ＝ <b>jo</b>']}];
+const SIM=['bdpq','mnh','ijl','ceo','fkt','ruv','gqy','sz'];
+const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BIG=t=>`<span style="font-size:1.35em;font-weight:800;letter-spacing:1px">${t}</span>`;
+/* ---- もんだい ---- */
+function qa(){const i=Math.floor(Math.random()*5),ch=sh([...Array(5).keys()].filter(j=>j!==i)).slice(0,2).concat([i]),k=ROW[i][0];
+  return{key:'roa'+VOW[i],html:`<span style="font-size:1.8em;font-weight:800;letter-spacing:4px">${VOW[i].toUpperCase()} ${VOW[i]}</span><span class="sm">ひらがなで いうと？</span>`,speak:[VOW[i],'en-US'],a:k,choices:sh(ch.map(j=>ROW[j][0])),auto:true}}
+function qb(kana,n,back){const f=ALL1.concat(YOU).find(x=>x[0]===kana);if(!f)return null;
+  if(!back){const pool=(YOU.some(y=>y[0]===kana)?YOU:DAK.some(d=>d[0]===kana)?DAK:ROW).map(x=>x[1]);
+    return{key:'rob'+kana,html:`<span class="em">${kana}</span><span class="sm">ローマじで かくと？</span>`,speak:[kana,'ja-JP'],a:f[1],choices:textChoices(f[1],pool,n)}}
+  const pool=(YOU.some(y=>y[0]===kana)?YOU:DAK.some(d=>d[0]===kana)?DAK:ROW).map(x=>x[0]);
+  return{key:'roc'+f[1],html:`${BIG(f[1])}<span class="sm">ひらがなで よむと？</span>`,speak:null,a:kana,choices:textChoices(kana,pool,n),sayChoice:'ja-JP'}}
+function qd(list,n){const w=pk(list),r=toR(w[0]);let ch=[r,...wrongRoma(w[0],n-1)];ch=sh(ch);
+  return{key:'rod'+w[0],html:`<span class="em">${w[1]}</span><span style="font-size:1.15em">${w[0]}</span><span class="sm">ローマじで かくと？</span>`,speak:[w[0],'ja-JP'],a:r,choices:ch,cs:'small'}}
+function qe(list,n,emoji){const w=pk(list),r=toR(w[0]);
+  if(emoji){const others=sh(list.filter(x=>x[1]!==w[1])).slice(0,n-1);return{key:'roe'+w[0],html:`${BIG(r)}<span class="sm">どれの ことば？</span>`,speak:null,a:w[1],choices:sh([w[1],...others.map(x=>x[1])]),cs:'emoji'}}
+  return{key:'roe'+w[0],html:`${BIG(r)}<span class="sm">ひらがなで よむと？</span>`,speak:null,a:w[0],choices:sh([w[0],...wrongKana(w[0],n-1)]),cs:'small',sayChoice:'ja-JP'}}
+function qf(lv){const L=RULES.filter(r=>r.lv<=lv),r=pk(L);return{key:'rof'+r.id,html:`<span style="font-size:.85em">${r.q}</span>`,speak:null,a:r.a,choices:sh([r.a,...r.w]),cs:'small'}}
+function qg(){const t=Math.random();
+  if(t<.34){const i=Math.floor(Math.random()*25),L=AB[i],N=AB[i+1];const w=sh(AB.split('').filter(x=>x!==N&&x!==L)).slice(0,2);return{key:'rog>'+L,html:`${BIG(L+' の つぎは？')}`,speak:null,a:N,choices:sh([N,...w])}}
+  const L=pk(AB.split('')),g=SIM.find(s=>s.indexOf(L.toLowerCase())>=0)||'abc',wr=sh(g.split('').filter(x=>x!==L.toLowerCase())).concat(sh('abcdefghijklmnopqrstuvwxyz'.split('').filter(x=>g.indexOf(x)<0))).slice(0,2);
+  if(t<.67)return{key:'rog^'+L,html:`${BIG(L)}<span class="sm">ちいさい もじ（こもじ）は？</span>`,speak:[L,'en-US'],a:L.toLowerCase(),choices:sh([L.toLowerCase(),...wr])};
+  return{key:'rog_'+L.toLowerCase(),html:`${BIG(L.toLowerCase())}<span class="sm">おおきい もじ（おおもじ）は？</span>`,speak:[L,'en-US'],a:L,choices:sh([L,...wr.map(x=>x.toUpperCase())])}}
+const ROWS_LV1=['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの'];
+function genRoma(lv){const r=Math.random();
+  if(lv===0){if(r<.45)return qa();if(r<.8){const k=pk(['あ','い','う','え','お']);return qb(k,3)}return qg()}
+  if(lv===1){if(r<.28)return qg();const k=pk(ROWS_LV1.join('').split(''));return qb(k,3,r>.64)}
+  if(lv===2){if(r<.62){const k=pk(ROW.map(x=>x[0]));return qb(k,4,r>.31)}return r<.88?qd(W3,3):qg()}
+  if(lv===3){if(r<.4){const k=pk(DAK.map(x=>x[0]).concat(ROW.map(x=>x[0])));return qb(k,4,r>.2)}return r<.78?qd(W3,4):qe(W3,3,true)}
+  if(lv===4){if(r<.35){const k=pk(YOU.map(x=>x[0]));return qb(k,4,r>.17)}if(r<.7)return r<.52?qd(W4,4):qe(W4,3,true);return qf(4)}
+  if(lv===5){if(r<.5)return r<.25?qd(W5,4):qe(W5,4,false);if(r<.72)return qf(5);return qd(W4,4)}
+  if(lv===6){if(r<.55)return r<.28?qd(W6,4):qe(W6,4,false);if(r<.8)return qf(6);return qd(W5,4)}
+  if(r<.5)return r<.25?qd(W7,4):qe(W7,4,false);if(r<.72)return qf(7);return r<.86?qd(W6,4):qe(W5,4,false)}
+window.genRoma=genRoma;
+const PR=[.28,.28,.24,.24,.28,.28,.26,.26];
+const _gq=genQ;window.genQ=genQ=function(subj,lv,st){if(subj==='kanji'){const p=PR[Math.max(0,Math.min(7,lv|0))];if(Math.random()<p){try{const q=genRoma(Math.max(0,Math.min(7,lv|0)));if(q&&q.choices&&q.choices.length>=3)return q}catch(e){console.error(e)}}}return _gq.apply(this,arguments)};
+/* ---- ぶんるい・にたもんだい・かいせつ ---- */
+const _co=catOf;window.catOf=catOf=function(subj,key){if(subj==='kanji'&&/^ro[a-g]/.test(key||'')){const t=key[2];return t==='a'||t==='g'?'アルファベット':t==='f'?'ローマじの ルール':(t==='b'||t==='c')?'ローマじ（もじ）':'ローマじ（ことば）'}return _co.apply(this,arguments)};
+const _qs=qSig;window.qSig=qSig=function(k){return /^ro[a-g]/.test(k||'')?k.slice(0,3):_qs.apply(this,arguments)};
+const _ex=explainQ;
+function sylLine(w){return syl(w).map(x=>x[0]==='っ'?'っ':`${x[0]}(${x[1]})`).join(' ')}
+window.explainQ=explainQ=function(w){const k=w.key||'',a=w.a;let m;
+  if(/^ro[a-g]/.test(k)){const L=[];
+    if(m=k.match(/^roa([aiueo])$/)){const i=VOW.indexOf(m[1]);L.push(`<b>${m[1].toUpperCase()}</b>（${m[1]}）は「<b>${ROW[i][0]}</b>」の おと`);L.push('ぼいん ＝ <b>a</b>（あ）<b>i</b>（い）<b>u</b>（う）<b>e</b>（え）<b>o</b>（お）');return L}
+    if(m=k.match(/^rob(.+)$/)){const f=S[m[1]];if(f){const r=f;if(r.length===1)L.push(`「<b>${m[1]}</b>」は ぼいんの <b>${r}</b>`);else if(r==='n')L.push('「ん」は <b>n</b> で かくよ');else if(m[1].length===2)L.push(`「${m[1][0]}」(${S[m[1][0]]}) の ぼいんを とって「${m[1][1]}」(${S[m[1][1]]}) を つなげて <b>${r}</b>`);else{const c=r.slice(0,-1);L.push(`「<b>${m[1]}</b>」＝ <b>${c}</b>（しいん）＋ <b>${r.slice(-1)}</b>（ぼいん）＝ <b>${r}</b>`)}
+      if(/^(shi|chi|tsu|fu|ji)$/.test(r))L.push('⚠️ ここは ちゅうい！ ヘボンしきの ふつうと ちがう かたち だよ');return L}}
+    if(m=k.match(/^roc(.+)$/)){const f=ALL1.concat(YOU).find(x=>x[1]===m[1]);if(f){L.push(`<b>${m[1]}</b> は「<b>${f[0]}</b>」`);if(m[1].length>1&&!/^[aiueo]$/.test(m[1]))L.push(`ローマじを しいん と ぼいんに わけて よもう：<b>${m[1].slice(0,-1)}</b> ＋ <b>${m[1].slice(-1)}</b>`);return L}}
+    if(m=k.match(/^ro[de](.+)$/)){const w2=m[1];if(/^[ぁ-ん]+$/.test(w2)){L.push(`ひとつずつ ローマじに しよう：`);L.push(`<span class="exd">${sylLine(w2)}</span>`);if(w2.indexOf('っ')>=0)L.push('ちいさい「っ」は つぎの しいんを 2かい かくよ');if(/[うおあいえ]/.test(w2.slice(1))&&/(おう|おお|うう|いい|ええ|あー|あ[あ]|ゅう|ょう)/.test(w2))L.push('のばす おとは おなじ もじを ならべるよ');L.push(`こたえ：<b>${esc(toR(w2))}</b>（${w2}）`);return L}}
+    if(m=k.match(/^rof(\d)$/)){const r=RULES.find(x=>x.id===m[1]);if(r){return r.ex.slice()}}
+    if(m=k.match(/^rog>(.)$/)){return [`アルファベットの じゅんばん：<span class="exd">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</span>`,`<b>${m[1]}</b> の つぎは <b>${a}</b>`]}
+    if(/^rog[\^_]/.test(k))return [`おおもじ と こもじは ペア だよ：<b>${a.length?a:''}</b>`,`<span class="exd">Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz</span>`];
+    return [`こたえ：<b>${esc(a)}</b>`]}
+  return _ex.apply(this,arguments)};
+/* ---- ローマじ ガイド（かいせつ がめん） ---- */
+const CSS=`.rmtabs{display:flex;gap:4px;margin:6px 0 8px;flex-wrap:wrap}.rmtabs button{flex:1 1 22%;padding:7px 2px;border-radius:10px;border:2px solid #3a4a6a;background:#1d2740;color:#cfe;font:inherit;font-size:12px;cursor:pointer}.rmtabs button.on{background:#ffb020;color:#2a1a00;border-color:#ffd070;font-weight:800}
+.rmbody{max-height:58vh;overflow:auto;text-align:left;font-size:14px;line-height:1.7;padding:2px 2px 6px}.rmbody h4{margin:10px 0 4px;font-size:15px;color:var(--gold)}.rmbody p{margin:4px 0}
+.rmab{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:6px 0}.rmab span{background:#243253;border-radius:6px;padding:3px 0;text-align:center;font-weight:700;font-size:13px;cursor:pointer}
+.rmv{display:flex;gap:5px;margin:6px 0}.rmv div{flex:1;border-radius:12px;padding:6px 0;text-align:center;color:#fff;cursor:pointer}.rmv b{display:block;font-size:24px;line-height:1.1}.rmv small{font-size:13px;opacity:.95}
+.rmeq{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.rmeq span{background:#243253;border-radius:10px;padding:5px 9px;font-size:15px}.rmeq b{color:#7af0ff}
+.rmt{display:grid;gap:3px;margin:4px 0 8px}.rmt .rmc{background:#243253;border-radius:7px;padding:3px 0;text-align:center;line-height:1.25;cursor:pointer;min-height:38px}.rmt .rmc i{display:block;font-style:normal;font-size:17px}.rmt .rmc small{font-size:12px;color:#7af0ff;font-weight:700}.rmt .rmc.w{background:#5a3a1a}.rmt .rmc.w small{color:#ffcf70}.rmt .rmc.z{background:transparent;cursor:default}
+.rmcard{background:#1d2740;border-radius:12px;padding:8px 10px;margin:7px 0;border-left:5px solid #ffb020}.rmcard b.rt{color:#ffd070}.rmcard .rx{color:#7af0ff}
+.rmq{font-size:30px;text-align:center;margin:8px 0;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.rmq .em{font-size:1.5em}.rmq .sm{font-size:14px;color:var(--sub)}
+.rmch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.rmch button{padding:12px 4px;font-size:18px}.rmch button.emoji{font-size:34px}.rmch button.ok{background:#3aa84a!important;color:#fff}.rmch button.ng{background:#c04040!important;color:#fff}
+.rmfb{background:#1d2740;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.7;text-align:left}.rmfb .exd{display:block;font-size:15px;color:#7af0ff;margin:2px 0}
+#hRoma{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;background:linear-gradient(135deg,#27406e,#3a2a6a);border:2px solid #7af0ff55}#hRoma .ri{font-size:30px}#hRoma .rt2{flex:1;line-height:1.3}#hRoma .rt2 b{display:block;font-size:16px}#hRoma .rt2 small{color:#cde;font-size:12px}#hRoma .rg{color:var(--gold);font-weight:800}`;
+{const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st)}
+const TABS=[['a','🔤 ローマじって？'],['b','📋 ひょう'],['c','📏 ルール'],['d','✏️ れんしゅう']];
+const CELL=(k,r,w)=>`<div class="rmc${w?' w':''}" data-k="${k}"><i>${k}</i><small>${r}</small></div>`;
+function tblSei(){const rows=['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や　ゆ　よ','らりるれろ','わ　ん　を'];
+  return `<div class="rmt" style="grid-template-columns:repeat(5,1fr)">${rows.map(r=>r.split('').map(c=>{if(c==='　')return '<div class="rmc z"></div>';const r2=c==='を'?'wo':S[c];return CELL(c,r2,/^(shi|chi|tsu|fu)$/.test(r2))}).join('')).join('')}</div>`}
+function tblList(list,cols){return `<div class="rmt" style="grid-template-columns:repeat(${cols},1fr)">${list.map(([k,r])=>CELL(k,r,r==='ji'||r==='ja'||r==='ju'||r==='jo')).join('')}</div>`}
+function romaBody(tab){
+  if(tab==='a')return `<h4>🌍 ローマじって なあに？</h4><p>ローマじは、<b>にほんごを アルファベットで かく</b> ほうほうだよ。えきの なまえや、パスポート、パソコンの キーボードでも つかうよ！</p>
+   <h4>🔠 アルファベットは 26もじ</h4><p>おおきい もじ（<b>おおもじ</b>）と ちいさい もじ（<b>こもじ</b>）が あるよ。タップすると こえが でるよ。</p>
+   <div class="rmab">${AB.split('').map(c=>`<span data-s="${c}">${c}${c.toLowerCase()}</span>`).join('')}</div>
+   <h4>⭐ まずは この 5つ！「ぼいん」</h4><p>「あ・い・う・え・お」の おとだよ。</p>
+   <div class="rmv">${[['a','あ','#e8583c'],['i','い','#e8a020'],['u','う','#3aa84a'],['e','え','#2f8fe0'],['o','お','#9a50d8']].map(([r,k,c])=>`<div style="background:${c}" data-k="${k}"><b>${r}</b><small>${k}</small></div>`).join('')}</div>
+   <h4>🧩 ひらがなは「しいん ＋ ぼいん」</h4><p>ほかの もじ（<b>しいん</b>）に ぼいんを くっつけると、ひらがなに なるよ！</p>
+   <div class="rmeq"><span><b>k</b> ＋ <b>a</b> ＝ <b>ka</b>（か）</span><span><b>s</b> ＋ <b>u</b> ＝ <b>su</b>（す）</span><span><b>m</b> ＋ <b>i</b> ＝ <b>mi</b>（み）</span><span><b>n</b> ＋ <b>o</b> ＝ <b>no</b>（の）</span></div>
+   <p>ローマじは「ka」を「か」と よむよ。「ケー・エー」ではないから ちゅうい！</p>`;
+  if(tab==='b')return `<h4>📋 ひらがなと ローマじ</h4><p>タップすると よみあげるよ。<span style="color:#ffcf70">オレンジ</span>は ちょっと ちゅうい！（<b>shi・chi・tsu・fu</b>）</p>${tblSei()}<p style="font-size:12px;color:var(--sub)">「を」は wo（o と かく ことも あるよ）・「ん」は n</p>
+   <h4>✨ にごる おと</h4>${tblList(DAK,5)}<h4>🎀 ちいさい ゃ・ゅ・ょ</h4>${tblList(YOU,3)}`;
+  if(tab==='c')return `<div class="rmcard"><b class="rt">① にごる おと（だくてん・はんだくてん）</b><br>「か」に てんてん → 「が」＝ <span class="rx">ga</span>。しいんが かわるだけ！<br>か ka → が <span class="rx">ga</span>／は ha → ば <span class="rx">ba</span>・ぱ <span class="rx">pa</span>／じ ＝ <span class="rx">ji</span></div>
+   <div class="rmcard"><b class="rt">② ちいさい ゃ・ゅ・ょ（ようおん）</b><br>「き」の i を とって「ゃ」を くっつけるよ。<br>き ki ＋ ゃ ya → <span class="rx">kya</span>（きゃ）／しゃ <span class="rx">sha</span>・ちゅ <span class="rx">chu</span>・りょ <span class="rx">ryo</span></div>
+   <div class="rmcard"><b class="rt">③ ちいさい っ（つまる おと）</b><br>つぎの しいんを <b>2かい</b> かくよ。<br>きって ＝ ki<b>tt</b>e → <span class="rx">kitte</span>／がっこう ＝ ga<b>kk</b>ou → <span class="rx">gakkou</span></div>
+   <div class="rmcard"><b class="rt">④ のばす おと</b><br>おなじ もじを ならべて かくよ。<br>おかあさん ＝ <span class="rx">okaasan</span>／せんせい ＝ <span class="rx">sensei</span>／とうきょう ＝ <span class="rx">toukyou</span><br><small>（がっこうに よっては ¯ や ^ を うえに つける きまりも あるよ）</small></div>
+   <div class="rmcard"><b class="rt">⑤「ん」は n</b><br>ほん ＝ <span class="rx">hon</span>／ぱんだ ＝ <span class="rx">panda</span></div>
+   <div class="rmcard"><b class="rt">⑥ ヘボンしき と くんれいしき</b><br>ローマじには 2つの かきかたが あるよ。<br>えきの あんない・パスポート ＝ <b>ヘボンしき</b>：<span class="rx">shi chi tsu fu ji</span><br>がっこうの ならいかた ＝ <b>くんれいしき</b>：<span class="rx">si ti tu hu zi</span><br>どちらも ただしいよ。このゲームは <b>ヘボンしき</b>で でるよ。</div>`;
+  const dn=P.romaDay===dayStr(new Date());
+  return `<h4>✏️ れんしゅう（5もん）</h4><p>まちがえても だいじょうぶ！ かいせつを みて おぼえよう。${dn?'<br><small>（きょうの ごほうびは もう もらったよ）</small>':'<br><small>きょうの はじめての れんしゅうは ごほうびが もらえるよ🎁</small>'}</p>
+   <div class="rmch" style="grid-template-columns:1fr"><button class="btn green" id="rp0">🌱 はじめて（アルファベット・あいうえお）</button><button class="btn blue" id="rp1">🌿 ふつう（ひょう・ことば）</button><button class="btn orange" id="rp2">🌳 つよい（ルール・ながい ことば）</button></div>`}
+function romaOpen(tab){tab=tab||'a';
+  const h={rmcl:closeModal};TABS.forEach(([k])=>h['rmt_'+k]=()=>romaOpen(k));
+  if(tab==='d'){h.rp0=()=>romaPractice(0);h.rp1=()=>romaPractice(1);h.rp2=()=>romaPractice(2)}
+  showModal(`<div class="mt">🔤 ローマじ ガイド</div><div class="rmtabs">${TABS.map(([k,n])=>`<button class="${k===tab?'on':''}" id="rmt_${k}">${n}</button>`).join('')}</div><div class="rmbody">${romaBody(tab)}</div><button class="btn gray" id="rmcl">とじる</button>`,h);
+  document.querySelectorAll('#mbox [data-k]').forEach(e=>e.onclick=()=>say(e.dataset.k,'ja-JP'));
+  document.querySelectorAll('#mbox [data-s]').forEach(e=>e.onclick=()=>say(e.dataset.s,'en-US'))}
+let RQ=null;
+function romaPractice(level){RQ={n:0,ok:0,lvs:[[0,1],[2,3],[4,5,6]][level]||[2]};romaNext()}
+function romaNext(){if(RQ.n>=5)return romaEnd();const lv=pk(RQ.lvs);let q=null;for(let i=0;i<20&&!q;i++){q=genRoma(lv);if(q&&q.key===RQ.last)q=null}RQ.last=q.key;RQ.q=q;RQ.n++;
+  const h={rmx:()=>romaOpen('d')};q.choices.forEach((c,i)=>h['rc'+i]=()=>romaAns(i));
+  showModal(`<div class="mt">✏️ れんしゅう ${RQ.n} / 5</div><div class="rmq">${q.html}</div><div class="rmch">${q.choices.map((c,i)=>`<button class="btn ch${q.cs==='emoji'?' emoji':''}" id="rc${i}">${esc(c)}</button>`).join('')}</div><div id="rmfb"></div><button class="btn gray" id="rmx">やめる</button>`,h);
+  if(q.speak)say(q.speak[0],q.speak[1])}
+function romaAns(i){const q=RQ.q;if(!q||q.done)return;q.done=1;const ok=q.choices[i]===q.a;if(ok)RQ.ok++;
+  q.choices.forEach((c,j)=>{const b=$('rc'+j);if(!b)return;b.disabled=true;if(c===q.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
+  try{snd(ok?880:220,.1)}catch(e){}
+  try{record({key:q.key,a:q.a,html:q.html,subj:'kanji',choices:q.choices},ok,5)}catch(e){}
+  let ex=[];try{ex=explainQ({key:q.key,a:q.a})}catch(e){}
+  $('rmfb').innerHTML=`<div class="rmfb"><b>${ok?'⭕ せいかい！':'❌ ざんねん… こたえは「'+esc(q.a)+'」'}</b>${ex.length?'<br>💡 '+ex.join('<br>'):''}</div><button class="btn green big" id="rmn">${RQ.n>=5?'けっかを みる ▶':'つぎへ ▶'}</button>`;
+  $('rmn').onclick=()=>{snd(660,.05);romaNext()}}
+function romaEnd(){const ok=RQ.ok,first=P.romaDay!==dayStr(new Date());let g=0;
+  if(first){g=Math.round((ok*20+(ok===5?50:0))*Math.max(1,DMULT[mixLv()]));P.romaDay=dayStr(new Date());P.gold+=g;try{gainXp(ok*8)}catch(e){}save()}
+  try{ok>=4?fanfare():snd(440,.1)}catch(e){}
+  showModal(`<div class="mt">${ok===5?'🎉 ぜんぶ せいかい！':ok>=3?'👍 よく できました！':'💪 もういちど がんばろう！'}</div><div class="rmq"><span class="em">${ok===5?'🏆':ok>=3?'⭐':'🌱'}</span><span>${ok} / 5 もん せいかい</span>${g?`<span class="sm">🪙 ゴールド +${g}</span>`:'<span class="sm">（ごほうびは 1にち 1かい だよ）</span>'}</div><div class="row"><button class="btn green" id="rma">もういちど</button><button class="btn blue" id="rmg">ガイドを みる</button></div><button class="btn gray" id="rmcl">とじる</button>`,{rma:()=>romaOpen('d'),rmg:()=>romaOpen('b'),rmcl:()=>{closeModal();try{renderHome()}catch(e){}}})}
+window.romaOpen=romaOpen;
+/* ---- ホームの バナー ---- */
+function banner(){const mis=document.getElementById('mis');if(!mis||document.getElementById('hRoma'))return;
+  const d=document.createElement('div');d.className='panel';d.id='hRoma';d.innerHTML='<span class="ri">🔤</span><span class="rt2"><b>ローマじ ガイド</b><small>アルファベットと ローマじを おぼえよう！ れんしゅうも できるよ</small></span><span class="rg">▶</span>';d.onclick=()=>{snd(660,.05);romaOpen('a')};mis.parentNode.insertBefore(d,mis)}
+const _rh=renderHome;window.renderHome=renderHome=function(){const r=_rh.apply(this,arguments);try{banner()}catch(e){console.error(e)}return r};
+})();
 
 /* ===== ホームの ゆうしゃ：ぐんだんバトルと おなじ パーツアニメ（あたま・からだ・あし）で うごく ===== */
 (function(){
