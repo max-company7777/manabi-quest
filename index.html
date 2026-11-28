@@ -6138,12 +6138,17 @@ SP[k]={k,art:k,name:'大魔王ダルル',rar:5,boss:true,p:{},el:'にじ',specia
 if(typeof MONART!=='undefined'&&MONART.darulu&&!MONART[k])MONART[k]=MONART.darulu;
 if(typeof LTRAIT!=='undefined'&&LTRAIT.darulu&&!LTRAIT[k])LTRAIT[k]=Object.assign({},LTRAIT.darulu);
 try{if(typeof MULTISK!=='undefined'&&MULTISK.darulu)MULTISK[k]=MULTISK.darulu.map(a=>{const b=a.slice();b[0]=a[0].replace('まおう','だいまおう');if(typeof b[3]==='number')b[3]=Math.round(b[3]*1.5);return b})}catch(e){}
-const NEED={lv:70,bond:300,gd:13};
+const NEED={lv:120,bond:1000,gd:13,gdlv:50};
 const gdN=()=>Object.keys(P.gdGot||{}).filter(x=>P.gdGot[x]).length;
+const gdStrong=()=>{const o={};P.mons.forEach(m=>{if(P.gdGot&&P.gdGot[m.sp])o[m.sp]=Math.max(o[m.sp]||0,m.lv)});return Object.keys(o).filter(x=>o[x]>=NEED.gdlv).length};
+const ULT=['raijin','abyss','omega'],owns=x=>!!(P.dex.owned&&P.dex.owned[x]);
+const stdAll=()=>SPECIES.filter(s=>s[3]<5).length;
 const conds=m=>[['ダルルが レベル '+NEED.lv+' いじょう',m.lv>=NEED.lv,Math.min(m.lv,NEED.lv)+'/'+NEED.lv],
   ['いっしょに せいかい '+NEED.bond,(m.bond||0)>=NEED.bond,Math.min(m.bond||0,NEED.bond)+'/'+NEED.bond],
-  ['しゅごしゃを 13たい ぜんいん なかまに',gdN()>=NEED.gd,Math.min(gdN(),NEED.gd)+'/'+NEED.gd],
-  ['ほしくい ゼノンを なかまに',!!(P.dex.owned&&P.dex.owned.zenon),(P.dex.owned&&P.dex.owned.zenon)?'OK':'まだ']];
+  ['しゅごしゃ 13たいが ぜんいん レベル '+NEED.gdlv+' いじょう',gdStrong()>=NEED.gd,Math.min(gdStrong(),NEED.gd)+'/'+NEED.gd],
+  ['きゅうきょく 3たい（らいじん・アビス・オメガ）',ULT.every(owns),ULT.filter(owns).length+'/3'],
+  ['ほしくい ゼノンを なかまに',owns('zenon'),owns('zenon')?'OK':'まだ'],
+  ['ずかんの ふつうの なかまを ぜんぶ',ownedStd()>=stdAll(),Math.min(ownedStd(),stdAll())+'/'+stdAll()]];
 const _eo=evoOf;window.evoOf=evoOf=function(q){return q=='darulu'?k:_eo.apply(this,arguments)};
 const _en=evoNeed;window.evoNeed=evoNeed=function(m){return m.sp=='darulu'?{lv:NEED.lv,bond:NEED.bond}:_en.apply(this,arguments)};
 const _er=evoReady;window.evoReady=evoReady=function(m){if(m&&m.sp=='darulu')return conds(m).every(c=>c[1]);return _er.apply(this,arguments)};
@@ -6152,7 +6157,7 @@ const _eb=evoBlock;window.evoBlock=evoBlock=function(m){if(m.sp!='darulu')return
   return `<div class="evob${ok?' ready':''}"><div class="sth">👑 とくべつ しんか ${known?`→ <span style="color:${RAR[5].h}">大魔王ダルル</span>`:'→ ？？？'}</div>`+conds(m).map(c=>`<div class="evr"><span>${c[1]?'✅':'⬜'} ${c[0]}</span><small style="color:${c[1]?'#7af07a':'var(--sub)'}">${c[2]}</small></div>`).join('')+
    (ok?'<button class="btn orange big" id="evo">👑 だいまおうに しんかする！</button>':'<small style="color:var(--sub)">ぜんぶの じょうけんを みたすと、まおうが さらに おそろしい すがたに…！</small>')+`</div>`};
 try{const _m=window.monDesc;window.monDesc=monDesc=function(q){return q===k?'まおうが ほんとうの ちからを かいほうした すがた。しゅごしゃたちを したがえ、ほしさえ くらう といわれる。たおせる ゆうしゃは いるのだろうか？':_m.apply(this,arguments)}}catch(e){}
-try{const _s=specDexGroups;window.specDexGroups=specDexGroups=function(){const g=_s.apply(this,arguments);const i=g.findIndex(x=>x.t==='まおう');g.splice(i<0?g.length:i+1,0,{t:'だいまおう',how:'👑 まおうダルルを レベル70・きずな300・しゅごしゃ13たい・ゼノンで しんか',ks:[k]});return g}}catch(e){}
+try{const _s=specDexGroups;window.specDexGroups=specDexGroups=function(){const g=_s.apply(this,arguments);const i=g.findIndex(x=>x.t==='まおう');g.splice(i<0?g.length:i+1,0,{t:'だいまおう',how:'👑 まおうダルルを レベル120・きずな1000・しゅごしゃ13たい(Lv50〜)・きゅうきょく3たい・ゼノン・ずかんぜんぶで しんか',ks:[k]});return g}}catch(e){}
 })();
 
 /* ===== ホームの ゆうしゃ：ぐんだんバトルと おなじ パーツアニメ（あたま・からだ・あし）で うごく ===== */
