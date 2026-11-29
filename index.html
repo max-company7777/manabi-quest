@@ -3320,7 +3320,7 @@ function repairOpen(t,back){if(!t)return;ensureP(t);
 function cheatOpen(){if(!P||!P.cheat)return;try{cheatSyncCats();save()}catch(e){}
   const btn=(id,t,c='')=>`<button class="btn ${c}" data-ch="${id}">${t}</button>`;
   showModal(`<div class="mt">🛠️ かんりしゃ</div><small style="color:var(--sub)">${esc(P.name)} せんよう</small><div class="chbox">
-    <div class="chh">💰 おかね・どうぐ</div><div class="chg">${btn('g1','🪙 +10万')}${btn('g2','🪙 +1000万')}${btn('tk','🎟️ +100')}${btn('gset','🪙 じゆうに')}${btn('xmt',P.xmasTest?'🎄 イベント ためし OFF':'🎄 イベントを ためす')}</div>
+    <div class="chh">💰 おかね・どうぐ</div><div class="chg">${btn('g1','🪙 +10万')}${btn('g2','🪙 +1000万')}${btn('tk','🎟️ +100')}${btn('stk','👑 とくべつけん +10')}${btn('stk2','👑 とくべつけん +100')}${btn('stkset','👑 とくべつけん かずを きめる')}${btn('gset','🪙 じゆうに')}${btn('xmt',P.xmasTest?'🎄 イベント ためし OFF':'🎄 イベントを ためす')}</div>
     <div class="chh">⭐ レベル・すすみ</div><div class="chg">${btn('lv','Lv を きめる')}${btn('stg','ステージを ひらく')}${btn('pstg','パワーに あわせる（ステージ＋せいかいすう）','toggle')}${btn('tot','せいかいすうを きめる')}${btn('week','この7にち を きめる')}${btn('twr','とう きろく')}${btn('mst','ぜんぶ 🎓マスター')}</div>
     <div class="chh">⚔️ そうび</div><div class="chg">${btn('eq','さいきょう そうび を つくる')}${btn('plus','そうび +を きめる')}${btn('box','ボックスを からに')}</div>
     <div class="chh">🐾 なかま</div><div class="chg">${btn('mall','151しゅ ぜんぶ')}${btn('mult','きゅうきょく 3たい')}${btn('mspe','とくべつ なかま ぜんぶ')}${btn('mevo','すぐ しんか できる')}${btn('mlv','🐾 なかまの レベル…','toggle')}${btn('mshy','✨ ぜんぶ いろちがい')}${btn('mshy0','いろちがいを もとに もどす')}${btn('egg','たまご すぐ かえる')}</div>
@@ -3330,7 +3330,7 @@ function cheatOpen(){if(!P||!P.cheat)return;try{cheatSyncCats();save()}catch(e){
     </div><button class="btn gray" id="cl">とじる</button>`,{cl:()=>{closeModal();renderHome()}});
   const ask=(q,def,cb)=>{const v=prompt(q,def);if(v===null)return;const n=Math.floor(+v);if(isNaN(n)||n<0){toast('すうじを いれてね');return}cb(n)};
   const done=m=>{save();toast('🛠️ '+m);cheatOpen()};
-  const A={g1:()=>{P.gold+=1e5;done('+10万')},g2:()=>{P.gold+=1e7;done('+1000万')},tk:()=>{P.tk=(P.tk||0)+100;done('🎟️ +100')},gset:()=>ask('ゴールド',P.gold,n=>{P.gold=n;done('ゴールド '+n)}),
+  const A={g1:()=>{P.gold+=1e5;done('+10万')},g2:()=>{P.gold+=1e7;done('+1000万')},tk:()=>{P.tk=(P.tk||0)+100;done('🎟️ +100')},stk:()=>{P.stk=(P.stk||0)+10;done('👑 +10（'+P.stk+'まい）')},stk2:()=>{P.stk=(P.stk||0)+100;done('👑 +100（'+P.stk+'まい）')},stkset:()=>ask('とくべつガチャけんの まいすう',P.stk||0,n=>{P.stk=n;done('👑 '+n+'まい')}),gset:()=>ask('ゴールド',P.gold,n=>{P.gold=n;done('ゴールド '+n)}),
     lv:()=>ask('レベル',P.lv,n=>{P.lv=Math.max(1,n);P.xp=0;done('Lv'+P.lv)}),stg:()=>ask('ひらく ステージ',(P.best.mix||0)+10,n=>{for(const k in P.best)P.best[k]=Math.max(P.best[k]||0,n);selStage=n;done('ステージ '+n+' まで')}),
     pstg:()=>{const st=stageForPower(),cur=Math.max(...Object.values(P.best));
       const tot=st*13;if(!confirm(`いまの パワー ${power().toLocaleString()} に みあうのは…\n・クリアずみ ステージ：${cur} → ${st}\n・せいかいすう：${(P.total||0).toLocaleString()} → ${tot.toLocaleString()}\nに かえる？`))return;
