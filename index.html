@@ -1498,7 +1498,7 @@ function makeItem(st,d,boss,min=0){
 /* =============== save data =============== */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-/*const APPV='v151'*/const APPV='v1.11.0',APPB=205;
+/*const APPV='v151'*/const APPV='v1.12.0',APPB=206;
 try{const c=document.createElement('canvas');c.width=9;c.height=9;const g=c.getContext('2d'),F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};F(1,0,7,1,'#120d09');F(1,8,7,1,'#120d09');F(0,1,1,7,'#120d09');F(8,1,1,7,'#120d09');F(1,1,7,1,'#120d09');F(1,7,7,1,'#120d09');F(1,1,1,7,'#120d09');F(7,1,1,7,'#120d09');F(2,2,5,1,'#7a6a52');F(2,2,1,5,'#7a6a52');F(2,6,5,1,'#2a2018');F(6,2,1,5,'#2a2018');document.documentElement.style.setProperty('--pxf',`url(${c.toDataURL()})`)}catch(e){}
 const G=Object.assign({profiles:[],cur:null,snd:true,bgmOn:true},store.get('mq1',{}));
 /* ⚡ かるい モード：ふるい たんまつは じどうで ON */
@@ -6235,6 +6235,78 @@ const _go=gachaOpen;window.gachaOpen=gachaOpen=function(){const r=_go.apply(this
 try{const _s=specDexGroups;window.specDexGroups=specDexGroups=function(){const g=_s.apply(this,arguments);g.push({t:'とくべつガチャ げんてい',how:'👑 かぞくレイドの とくべつガチャで であえる',ks:RG.map(r=>r[0])});return g}}catch(e){}
 try{const _m=window.monDesc;window.monDesc=monDesc=function(q){const r=RG.find(x=>x[0]===q);return r?r[6]+'（とくべつガチャ げんてい）':_m.apply(this,arguments)}}catch(e){}
 const st=document.createElement('style');st.textContent='.rgban{background:linear-gradient(135deg,#5a2a9a,#c04080,#ffae1a);border-radius:14px;padding:8px;margin:4px 0;color:#fff;display:flex;flex-direction:column}.rgban b{font-size:17px}.rgban small{font-size:12px}.rgpity{position:relative;height:22px;background:#1d2740;border-radius:11px;overflow:hidden;margin:6px 0}.rgpity i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#a070ff,#ffd23f)}.rgpity span{position:relative;font-size:12px;line-height:22px}.gz.rgu{box-shadow:0 0 14px #7af0ff}#rgCtb .btn.purple{margin-top:8px}';document.head.appendChild(st);
+})();
+
+/* ===== 🔰 はじめての ガイド（ゆびさし チュートリアル） ===== */
+(function(){
+const CSS=`#tut{position:fixed;inset:0;z-index:9000;pointer-events:none}#tut .tb{position:fixed;background:rgba(5,8,20,.72);pointer-events:auto}
+#tut .th{position:fixed;border:3px solid #ffd23f;border-radius:14px;box-shadow:0 0 0 3px rgba(255,210,63,.35),0 0 24px #ffd23f;animation:tutp 1.1s ease-in-out infinite;pointer-events:none}
+@keyframes tutp{50%{box-shadow:0 0 0 7px rgba(255,210,63,.15),0 0 34px #ffd23f}}
+#tut .tf{position:fixed;font-size:34px;pointer-events:none;animation:tutf .9s ease-in-out infinite;filter:drop-shadow(0 2px 3px #000)}@keyframes tutf{50%{transform:translateY(-8px)}}
+#tut .tbub{position:fixed;left:10px;right:10px;max-width:440px;margin:0 auto;background:#fffbea;color:#3a2a10;border:3px solid #ffb020;border-radius:16px;padding:10px 12px 10px 74px;pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.5);min-height:70px}
+#tut .tbub .tg{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:62px;height:62px}#tut .tbub .tg img,#tut .tbub .tg svg{width:100%!important;height:100%!important;image-rendering:pixelated}
+#tut .tbub b.tn{display:block;font-size:12px;color:#c07010}#tut .tbub p{margin:2px 0 6px;font-size:15px;line-height:1.55}#tut .tbub .tbr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#tut .tbub .tbr small{color:#a08060;font-size:11px}#tut .tbub button{font:inherit;border:0;border-radius:10px;padding:7px 14px;font-weight:800;cursor:pointer}#tut .tbub .tnx{background:#ffb020;color:#2a1a00}#tut .tbub .tsk{background:transparent;color:#a08060;text-decoration:underline;padding:4px}`;
+{const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
+const GUIDE=()=>{try{return monsterSVG('starbun')}catch(e){return '🐰'}};
+let cur=null;
+function clear(){const t=document.getElementById('tut');if(t)t.remove();cur=null;window.removeEventListener('resize',relayout)}
+function relayout(){if(cur)draw(cur.steps,cur.i,cur.done,true)}
+function draw(steps,i,done,re){const st=steps[i];cur={steps,i,done};let t=document.getElementById('tut');if(!t){t=document.createElement('div');t.id='tut';document.body.appendChild(t)}
+  const el=st.sel?document.querySelector(st.sel):null,vis=el&&el.offsetParent!==null;
+  if(vis&&!re){el.scrollIntoView({block:'center',behavior:'instant'})}
+  const W=innerWidth,H=innerHeight;let r=vis?el.getBoundingClientRect():null;const pad=6;
+  if(r){r={l:Math.max(2,r.left-pad),t:Math.max(2,r.top-pad),r:Math.min(W-2,r.right+pad),b:Math.min(H-2,r.bottom+pad)}}
+  const blk=r?[[0,0,W,r.t],[0,r.b,W,H-r.b],[0,r.t,r.l,r.b-r.t],[r.r,r.t,W-r.r,r.b-r.t]]:[[0,0,W,H]];
+  const bubTop=!r||r.t>H*.5;
+  t.innerHTML=blk.map(([x,y,w,h])=>`<div class="tb" style="left:${x}px;top:${y}px;width:${Math.max(0,w)}px;height:${Math.max(0,h)}px"></div>`).join('')+
+   (r?`<div class="th" style="left:${r.l}px;top:${r.t}px;width:${r.r-r.l}px;height:${r.b-r.t}px"></div><div class="tf" style="left:${(r.l+r.r)/2-17}px;top:${bubTop?r.t-46:r.b+2}px">${bubTop?'👇':'👆'}</div>`:'')+
+   `<div class="tbub" style="${!r?'top:50%;transform:translateY(-50%)':bubTop?`bottom:${Math.min(H-120,H-r.t+52)}px`:`top:${Math.min(H-150,r.b+50)}px`}"><span class="tg">${GUIDE()}</span><b class="tn">ほしうさぎ ${i+1}/${steps.length}</b><p>${st.t}</p><div class="tbr">${i===0&&st.skip!==false?'<button class="tsk" id="tutSk">ガイドを とばす</button>':'<small></small>'}${st.tap&&r?'<small>ひかって いる ところを タップ！</small>':`<button class="tnx" id="tutNx">${i===steps.length-1?(st.last||'わかった！'):'つぎへ ▶'}</button>`}</div></div>`;
+  if(!re)window.addEventListener('resize',relayout);
+  const nx=document.getElementById('tutNx');if(nx)nx.onclick=()=>{try{snd(660,.05)}catch(e){}next()};
+  const sk=document.getElementById('tutSk');if(sk)sk.onclick=()=>{clear();P.tut='done';save()};
+  if(st.tap&&r){const h=()=>{el.removeEventListener('click',h,true);clear();if(st.after)st.after()};el.addEventListener('click',h,true)}
+  else if(st.tap&&!r)setTimeout(next,10)}
+function next(){if(!cur)return;const {steps,i,done}=cur;if(i+1<steps.length)draw(steps,i+1,done);else{clear();try{window.scrollTo(0,0);const h=document.getElementById('home');if(h)h.scrollTop=0}catch(e){}done&&done()}}
+function run(steps,done){clear();setTimeout(()=>draw(steps,0,done),60)}
+window.tutRun=run;
+const modalOn=()=>document.getElementById('modal').classList.contains('on');
+const homeOn=()=>document.getElementById('home').classList.contains('on');
+/* ① ホーム：さいしょの いっぽ */
+function phaseHome(){P.tut='a';save();run([
+  {t:'ようこそ、まなびクエストへ！🎉<br>わたしは ほしうさぎ。<b>もんだいを といて つよく なる</b> ぼうけんの はじまりだよ！'},
+  {sel:'#hHero',t:'これが きみの ゆうしゃ。そうびや なかまで どんどん つよく なるよ！'},
+  {sel:'#topGo',t:'さっそく ぼうけんに でよう！<br><b>「しゅつげき！」</b>を おしてね。',tap:true,after:()=>{P.tut='b';save()}}])}
+/* ② はじめての バトル */
+function phaseBattle(){const go=()=>{if(!B||!document.querySelector('#choices button')){return setTimeout(go,400)}if(modalOn())return setTimeout(go,500);
+  run([{sel:'#q',t:'ここに <b>もんだい</b> が でるよ。🔊を おすと よみあげて くれるよ。',skip:false},
+    {sel:'#choices',t:'こたえを えらんで <b>タップ</b>！<br>せいかいすると てきに こうげき⚔️<br>まちがえると ダメージを うけちゃう。',skip:false},
+    {sel:'#arena',t:'てきを <b>5たい</b> たおすと ステージ クリア！（5たいめは ボス）<br>いまは じかんせいげん なしだよ。がんばって！',skip:false,last:'やってみる！'}],()=>{P.tut='c';save()})};setTimeout(go,900)}
+/* ③ ホーム：いろいろな あそび */
+function phaseHome2(again){if(!again){P.tut='d';save()}const S=[
+  {t:'バトル おつかれさま！✨<br>つぎは ホームの つかいかたを しょうかい するね。'},
+  {sel:'#hSlotsL',t:'ここは <b>そうび</b>。てきが おとした ぶきや ぼうぐを タップして つけかえよう。つよい そうびで パワー アップ！'},
+  {sel:'#boxBtn',t:'<b>ボックス</b>では もちものと <b>なかま</b> が みられるよ。たまごから うまれた なかまを パーティに いれると いっしょに たたかって くれる！'},
+  {sel:'#mis',t:'<b>きょうの ミッション</b>。きょうかごとに きめられた かず せいかいすると ごほうび！ まいにち ちょうせん しよう。'},
+  {sel:'#gachaBtn',t:'<b>ふくびき</b>。もんだいに 10かい せいかいすると けんが 1まい もらえるよ。なにが でるかな？'},
+  {sel:'#shopBtn',t:'<b>ショップ</b>では ゴールドで どうぐや きせかえが かえるよ。'},
+  {sel:'#dexBtn',t:'<b>ずかん</b>。であった なかまが のるよ。あつめると ごほうびも！'},
+  {sel:'#helpBtn',t:'わからない ことが あったら <b>ヘルプ</b> を おしてね。このガイドも もういちど みられるよ。'},
+  {t:again?'これで おしまい！ まいにち すこしずつ あそんで つよく なろうね！':'これで じゅんび ばっちり！<br>おまけに <b>ふくびきけん 5まい</b> を プレゼント🎁<br>まいにち すこしずつ あそんで つよく なろうね！',last:'ぼうけんに でる！'}].filter(s=>!s.sel||document.querySelector(s.sel));
+  run(S,()=>{if(again)return;P.tut='done';P.tk=(P.tk||0)+5;save();try{fanfare();fxConfetti(60);renderHome()}catch(e){}})}
+/* いつ はじめるか */
+function check(){if(!P||document.getElementById('tut'))return;
+  if(P.tut==null){if((P.total||0)>0||(P.lv||1)>1){P.tut='done';save();return}if(homeOn()&&!modalOn())phaseHome();return}
+  if((P.tut==='c'||P.tut==='b'&&!B)&&homeOn()&&!modalOn()){if(P.tut==='b'&&!(P.total>0))return;phaseHome2()}}
+const _rh=renderHome;window.renderHome=renderHome=function(){const r=_rh.apply(this,arguments);setTimeout(()=>{try{check()}catch(e){console.error(e)}},1200);return r};
+const _cm=closeModal;window.closeModal=closeModal=function(){const r=_cm.apply(this,arguments);setTimeout(()=>{try{if(P&&P.tut!=='done'&&homeOn())check()}catch(e){}},700);return r};
+const _sb=startBattle;window.startBattle=startBattle=function(){clear();const r=_sb.apply(this,arguments);try{if(P&&P.tut==='b'&&B){B.tut=1;phaseBattle()}}catch(e){}return r};
+const _nq=nextQ;window.nextQ=nextQ=function(){const r=_nq.apply(this,arguments);try{if(B&&B.tut){B.gaugeDur=0;B.gBase=0;const g=document.getElementById('gaugeW');if(g)g.classList.add('off')}}catch(e){}return r};
+/* はじめての クリア：ホームへ あんない */
+const _sc=stageClear;window.stageClear=stageClear=function(){const r=_sc.apply(this,arguments);try{if(P&&P.tut==='c'){let n=0;const w=()=>{const b=[...document.querySelectorAll('#mbox button')].find(x=>/ホーム/.test(x.textContent));if(!b){if(P.tut==='c'&&n++<150)setTimeout(w,500);return}b.id=b.id||'tutHomeB';
+  run([{sel:'#'+b.id,t:'ステージ クリア おめでとう！🎉<br>いちど <b>ホーム</b> に もどって、つかいかたを みてみよう！',tap:true,skip:false}])};setTimeout(w,800)}}catch(e){}return r};
+/* ヘルプから もういちど */
+const _ho=helpOpen;window.helpOpen=helpOpen=function(){const r=_ho.apply(this,arguments);try{const cl=document.querySelector('#mbox #cl');if(cl&&!document.getElementById('tutAgain')){const b=document.createElement('button');b.className='btn orange';b.id='tutAgain';b.textContent='🔰 はじめての ガイドを もういちど みる';b.onclick=()=>{closeModal();goHome();setTimeout(()=>phaseHome2(true),400)};cl.parentNode.insertBefore(b,cl)}}catch(e){}return r};
 })();
 
 /* ===== ホームの ゆうしゃ：ぐんだんバトルと おなじ パーツアニメ（あたま・からだ・あし）で うごく ===== */
